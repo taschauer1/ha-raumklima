@@ -33,6 +33,17 @@ def days(*airings):
     return humidity, opened
 
 
+def test_last_switch_ignores_restarts():
+    # Closed at 10, restart at 50 (unavailable, then off again with a new last_changed): still closed since 10.
+    assert learning.last_switch([c(0, "on"), c(10, "off"), c(50, "unavailable"), c(51, "off")]) == (FROM + 10 * MIN, False)
+    # Opened again after the restart: open since 60.
+    assert learning.last_switch([c(10, "off"), c(50, "unknown"), c(51, "off"), c(60, "on")]) == (FROM + 60 * MIN, True)
+    # No switch in the history: at least since the first known time.
+    assert learning.last_switch([c(-30, "off"), c(40, "off")]) == (FROM - 30 * MIN, False)
+    assert learning.last_switch([c(0, "unavailable")]) is None
+    assert learning.last_switch([]) is None
+
+
 def test_curve_without_repeats_and_from_start():
     # The first entry lies before the range (state at the start) - counts from FROM.
     s = learning.series([c(-30, "63"), c(10, "63"), c(20, "unavailable"), c(30, "61")], FROM)

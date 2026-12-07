@@ -126,6 +126,21 @@ def series(changes: Iterable[tuple[int, str]], start: int, max_points: int = MAX
     return thinned
 
 
+def last_switch(changes: Iterable[tuple[int, str]]) -> tuple[int, bool] | None:
+    """Since when a window is open ("on") or closed ("off"): time of the last real switch, from state changes (ms,
+    state). Other states (unavailable, unknown - e.g. during a restart) and repeated states are skipped, so a restart
+    does not reset the time. Without a switch in the history: the first known time (the window has been like that at
+    least since then). None without any "on"/"off"."""
+    result = None
+    for at, state in sorted(changes, key=lambda c: c[0]):
+        if state not in ("on", "off"):
+            continue
+        is_open = state == "on"
+        if result is None or result[1] != is_open:
+            result = (at, is_open)
+    return result
+
+
 def open_intervals(windows: Iterable[Iterable[tuple[int, str]]], start: int, end: int) -> list[tuple[int, int]]:
     """Times with at least one window open ("on"), overlapping ones merged; still open = until end."""
     intervals = []

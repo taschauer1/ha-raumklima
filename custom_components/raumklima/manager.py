@@ -4,6 +4,7 @@
 Evaluated on every state change of a room's entity or the weather entity, and every TICK (open minutes count on).
 Learned every LEARN_INTERVAL from LEARN_DAYS days of history, after start of Home Assistant and after the rooms
 changed (options change reloads the entry). Models stay in memory only - after a restart they are learned again.
+The same history gives each window the time of its last real switch, so open/aired minutes survive a restart.
 Sent notification keys are stored (homeassistant.helpers.storage) so a restart does not send them twice.
 """
 
@@ -71,12 +72,19 @@ def _number(state: State | None, temperature: bool) -> float | None:
     return value
 
 
-def _window(hass: HomeAssistant, entity_id: str) -> rules.WindowState:
+def _is_open(state: State | None) -> bool | None:
+    return None if state is None else {"on": True, "off": False}.get(state.state)
+
+
+def _window(hass: HomeAssistant, entity_id: str, switched: tuple[datetime, bool] | None) -> rules.WindowState:
+    """switched: last real switch from the history (see ClimateManager._switched) - used while the window is still in
+    that state, because last_changed restarts with Home Assistant."""
     state = hass.states.get(entity_id)
     if state is None:
         return rules.WindowState(entity_id, entity_id, None, None)
-    is_open = {"on": True, "off": False}.get(state.state)
-    return rules.WindowState(entity_id, state.name, is_open, state.last_changed)
+    is_open = _is_open(state)
+    since = switched[0] if switched is not None and switched[1] == is_open else state.last_changed
+    return rules.WindowState(entity_id, state.name, is_open, since)
 
 
 def _changes(items: list[Any]) -> list[tuple[int, str]]:
@@ -104,6 +112,9 @@ class ClimateManager:
         self.learned_at: datetime | None = None
         self.learn_error: str | None = None
         self._before_airing: dict[str, float] = {}
+        # Per window: (time, open) of the last real switch. Filled from the history when learning, then kept up to date
+        # by state changes - a restart (unavailable → off) is no switch, so "aired x min ago" survives it.
+        self._switched: dict[str, tuple[datetime, bool]] = {}
         self._sent: dict[str, str] = {}
         self._store: Store[dict[str, Any]] = Store(hass, STORAGE_VERSION, f"{DOMAIN}.{entry.entry_id}")
         self._unsub: list[Any] = []
@@ -144,7 +155,14 @@ class ClimateManager:
             self._retry = None
 
     @callback
-    def _on_change(self, _event: Event) -> None:
+    def _on_change(self, event: Event) -> None:
+        entity_id = event.data.get("entity_id")
+        known = self._switched.get(entity_id)
+        new = event.data.get("new_state")
+        is_open = _is_open(new)
+        # Only a switch against the known state counts. Unknown yet (before the first learning): the history fills it.
+        if known is not None and is_open is not None and is_open != known[1]:
+            self._switched[entity_id] = (new.last_changed, is_open)
         self.evaluate()
 
     @callback
@@ -175,7 +193,7 @@ class ClimateManager:
         statuses = []
         for room in self.rooms:
             room_id = room[ROOM_ID]
-            windows = [_window(self.hass, w) for w in room.get(ROOM_WINDOWS, [])]
+            windows = [_window(self.hass, w, self._switched.get(w)) for w in room.get(ROOM_WINDOWS, [])]
             humidity = _number(self.hass.states.get(room.get(ROOM_HUMIDITY) or ""), temperature=False)
             before = None
             if all(w.open is not True for w in windows) and humidity is not None:
@@ -242,7 +260,8 @@ class ClimateManager:
         now = dt_util.utcnow()
         start = now - timedelta(days=learning.LEARN_DAYS)
         rooms = [r for r in self.rooms if r.get(ROOM_HUMIDITY) and r.get(ROOM_WINDOWS)]
-        ids = sorted({e for r in rooms for e in [r[ROOM_HUMIDITY], *r[ROOM_WINDOWS]]})
+        windows = sorted({w for r in self.rooms for w in r.get(ROOM_WINDOWS, [])})
+        ids = sorted({e for r in rooms for e in [r[ROOM_HUMIDITY], *r[ROOM_WINDOWS]]} | set(windows))
         found: dict[str, list[Any]] = {}
         if ids:
             found = await get_instance(self.hass).async_add_executor_job(partial(
@@ -263,7 +282,14 @@ class ClimateManager:
             if model is not None:
                 models[room[ROOM_ID]] = model
             learned[room[ROOM_ID]] = RoomLearning(len(airings), model, sorted(airings, key=lambda e: -e.start)[:10])
+        switched = {}
+        for w in windows:
+            last = learning.last_switch(_changes(found.get(w, [])))
+            current = _is_open(self.hass.states.get(w))
+            if last is not None and last[1] == current:
+                switched[w] = (dt_util.utc_from_timestamp(last[0] / 1000), last[1])
         self.models, self.learned, self.learned_at = models, learned, now
+        self._switched = switched
         _LOGGER.info("Airing learned: %s", ", ".join(
             f"{r[ROOM_NAME]} {learned[r[ROOM_ID]].events}x"
             + (f" (tau {m.tau} min, max {m.max_drop:.1f})" if (m := learned[r[ROOM_ID]].model) else "")
