@@ -1,0 +1,122 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Raumklima",
+        "description": "Die Außenwerte kommen von der Wetter-Entität. Räume werden aus Ihren Bereichen vorgeschlagen (je Bereich ein Feuchtesensor) und lassen sich danach in den Optionen ändern.",
+        "data": {
+          "weather": "Wetter-Entität (draußen)",
+          "notify": "Benachrichtigungsdienst",
+          "notify_ventilate": "Melden, wenn ein Raum dringend gelüftet werden sollte",
+          "notify_window": "Melden, wenn ein Fenster geschlossen werden sollte",
+          "notify_url": "Seite, die eine Benachrichtigung öffnet"
+        },
+        "data_description": {
+          "notify": "Leer = keine Benachrichtigungen.",
+          "notify_ventilate": "Nur 8 bis 21 Uhr, höchstens alle 3 Stunden, nicht gleich nach dem Lüften.",
+          "notify_window": "Einmal je Öffnen, in der Heizzeit."
+        }
+      }
+    },
+    "abort": {
+      "single_instance_allowed": "Bereits eingerichtet."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Raumklima",
+        "menu_options": {
+          "room_add": "Raum hinzufügen",
+          "room_select": "Raum bearbeiten",
+          "room_remove": "Räume entfernen",
+          "suggest": "Räume aus Home Assistant übernehmen",
+          "settings": "Wetter und Benachrichtigungen"
+        }
+      },
+      "settings": {
+        "title": "Wetter und Benachrichtigungen",
+        "data": {
+          "weather": "Wetter-Entität (draußen)",
+          "notify": "Benachrichtigungsdienst",
+          "notify_ventilate": "Melden, wenn ein Raum dringend gelüftet werden sollte",
+          "notify_window": "Melden, wenn ein Fenster geschlossen werden sollte",
+          "notify_url": "Seite, die eine Benachrichtigung öffnet"
+        },
+        "data_description": {
+          "notify": "Leer = keine Benachrichtigungen.",
+          "notify_ventilate": "Nur 8 bis 21 Uhr, höchstens alle 3 Stunden, nicht gleich nach dem Lüften.",
+          "notify_window": "Einmal je Öffnen, in der Heizzeit."
+        }
+      },
+      "room_add": {
+        "title": "Raum hinzufügen",
+        "data": {
+          "name": "Name",
+          "temperature": "Temperatursensor",
+          "humidity": "Feuchtesensor",
+          "windows": "Fenster und Türen"
+        },
+        "data_description": {
+          "windows": "Ohne Fenster gilt der Raum als innenliegend (keine Außenwand, keine Eck-Schätzung)."
+        }
+      },
+      "room_select": {
+        "title": "Raum bearbeiten",
+        "data": {
+          "room": "Raum"
+        }
+      },
+      "room_edit": {
+        "title": "{room}",
+        "data": {
+          "name": "Name",
+          "temperature": "Temperatursensor",
+          "humidity": "Feuchtesensor",
+          "windows": "Fenster und Türen"
+        },
+        "data_description": {
+          "windows": "Ohne Fenster gilt der Raum als innenliegend (keine Außenwand, keine Eck-Schätzung)."
+        }
+      },
+      "room_remove": {
+        "title": "Räume entfernen",
+        "data": {
+          "rooms": "Räume"
+        }
+      },
+      "suggest": {
+        "title": "Räume übernehmen",
+        "description": "{count} Bereich(e) mit Feuchtesensor sind noch nicht eingerichtet.",
+        "data": {
+          "rooms": "Räume"
+        }
+      }
+    },
+    "error": {
+      "invalid_name": "Bitte einen Namen eingeben (höchstens 100 Zeichen).",
+      "humidity_required": "Ein Feuchtesensor ist nötig.",
+      "invalid_entity": "Bitte einen Sensor wählen.",
+      "invalid_windows": "Höchstens 10 Fenster- oder Türkontakte."
+    },
+    "abort": {
+      "no_rooms": "Noch keine Räume eingerichtet.",
+      "nothing_to_suggest": "Alle Bereiche mit Feuchtesensor sind schon eingerichtet."
+    }
+  },
+  "entity": {
+    "sensor": {
+      "room": {
+        "state": {
+          "lueften": "Jetzt lüften",
+          "schliessen": "Fenster schließen",
+          "offen": "Wird gelüftet",
+          "nutzlos": "Lüften bringt nichts",
+          "trocken": "Zu trocken",
+          "ok": "Passt",
+          "keine_daten": "Keine Daten"
+        }
+      }
+    }
+  }
+}

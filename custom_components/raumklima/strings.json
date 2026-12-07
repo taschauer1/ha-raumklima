@@ -1,0 +1,122 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Raumklima",
+        "description": "Outside values come from the weather entity. Rooms are suggested from your areas (a humidity sensor per area) and can be changed afterwards in the options.",
+        "data": {
+          "weather": "Weather entity (outside)",
+          "notify": "Notify service",
+          "notify_ventilate": "Notify when a room urgently needs airing",
+          "notify_window": "Notify when a window should be closed",
+          "notify_url": "Page opened from a notification"
+        },
+        "data_description": {
+          "notify": "Empty = no notifications.",
+          "notify_ventilate": "Only from 8:00 to 21:00, at most every 3 hours, not right after airing.",
+          "notify_window": "Once per opening, in the heating season."
+        }
+      }
+    },
+    "abort": {
+      "single_instance_allowed": "Already configured."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Raumklima",
+        "menu_options": {
+          "room_add": "Add a room",
+          "room_select": "Edit a room",
+          "room_remove": "Remove rooms",
+          "suggest": "Take over rooms from Home Assistant",
+          "settings": "Weather and notifications"
+        }
+      },
+      "settings": {
+        "title": "Weather and notifications",
+        "data": {
+          "weather": "Weather entity (outside)",
+          "notify": "Notify service",
+          "notify_ventilate": "Notify when a room urgently needs airing",
+          "notify_window": "Notify when a window should be closed",
+          "notify_url": "Page opened from a notification"
+        },
+        "data_description": {
+          "notify": "Empty = no notifications.",
+          "notify_ventilate": "Only from 8:00 to 21:00, at most every 3 hours, not right after airing.",
+          "notify_window": "Once per opening, in the heating season."
+        }
+      },
+      "room_add": {
+        "title": "Add a room",
+        "data": {
+          "name": "Name",
+          "temperature": "Temperature sensor",
+          "humidity": "Humidity sensor",
+          "windows": "Windows and doors"
+        },
+        "data_description": {
+          "windows": "Without a window the room counts as an inner room (no outside wall, no corner estimate)."
+        }
+      },
+      "room_select": {
+        "title": "Edit a room",
+        "data": {
+          "room": "Room"
+        }
+      },
+      "room_edit": {
+        "title": "{room}",
+        "data": {
+          "name": "Name",
+          "temperature": "Temperature sensor",
+          "humidity": "Humidity sensor",
+          "windows": "Windows and doors"
+        },
+        "data_description": {
+          "windows": "Without a window the room counts as an inner room (no outside wall, no corner estimate)."
+        }
+      },
+      "room_remove": {
+        "title": "Remove rooms",
+        "data": {
+          "rooms": "Rooms"
+        }
+      },
+      "suggest": {
+        "title": "Take over rooms",
+        "description": "{count} area(s) with a humidity sensor are not configured yet.",
+        "data": {
+          "rooms": "Rooms"
+        }
+      }
+    },
+    "error": {
+      "invalid_name": "Enter a name (at most 100 characters).",
+      "humidity_required": "A humidity sensor is required.",
+      "invalid_entity": "Choose a sensor.",
+      "invalid_windows": "At most 10 window or door contacts."
+    },
+    "abort": {
+      "no_rooms": "No rooms configured yet.",
+      "nothing_to_suggest": "Every area with a humidity sensor is already configured."
+    }
+  },
+  "entity": {
+    "sensor": {
+      "room": {
+        "state": {
+          "lueften": "Air now",
+          "schliessen": "Close the window",
+          "offen": "Airing",
+          "nutzlos": "Airing does not help",
+          "trocken": "Too dry",
+          "ok": "OK",
+          "keine_daten": "No data"
+        }
+      }
+    }
+  }
+}

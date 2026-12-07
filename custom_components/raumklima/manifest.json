@@ -1,0 +1,14 @@
+{
+  "domain": "raumklima",
+  "name": "Raumklima",
+  "codeowners": ["@taschauer1"],
+  "config_flow": true,
+  "dependencies": ["recorder"],
+  "documentation": "https://github.com/taschauer1/ha-raumklima",
+  "integration_type": "service",
+  "iot_class": "calculated",
+  "issue_tracker": "https://github.com/taschauer1/ha-raumklima/issues",
+  "requirements": [],
+  "single_config_entry": true,
+  "version": "1.0.0"
+}
