@@ -28,7 +28,7 @@ jobs:
       - uses: hacs/action@d556e736723344f83838d08488c983a15381059a # 22.5.0
         with:
           category: integration
-          # No icon yet (neither in custom_components/raumklima/brand nor in home-assistant/brands).
+          # The icon ships in custom_components/raumklima/brand (Home Assistant 2026.3+), not in home-assistant/brands.
           ignore: brands
 
   tests:

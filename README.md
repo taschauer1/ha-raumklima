@@ -43,15 +43,21 @@ With a notify service set (e.g. `notify.mobile_app_<phone>`):
 
 Sent notifications are remembered across restarts, so nothing is sent twice.
 
+## Installation
+
+HACS: *HACS > ⋮ > Custom repositories*, add `https://github.com/taschauer1/ha-raumklima` as type *Integration*,
+install *Raumklima*, restart Home Assistant. Manual: copy `custom_components/raumklima` to `/config/custom_components/`
+and restart.
+
+Requires Home Assistant 2026.3 or later.
+
 ## Setup
 
-1. Copy `custom_components/raumklima` to `/config/custom_components/raumklima` (or add this repository to HACS as a
-   custom repository) and restart Home Assistant.
-2. Settings → Devices & services → Add integration → **Raumklima**: weather entity for the outside values and the notify
+1. Settings → Devices & services → Add integration → **Raumklima**: weather entity for the outside values and the notify
    service. Rooms are suggested from your areas: one room per area with a humidity sensor; a sensor named
    "Klimasensor …" is preferred over thermostats, displays and humidifiers; diagnostic entities (device temperatures)
    are ignored. Entities without an area are matched by name ("… Luftfeuchtigkeit Bad", "Fenster Bad").
-3. Options: add, edit or remove rooms, take over new areas, change weather and notifications. Changes reload the
+2. Options: add, edit or remove rooms, take over new areas, change weather and notifications. Changes reload the
    integration.
 
 Needs the recorder (default) for learning; with a short `purge_keep_days` there is less to learn from.
